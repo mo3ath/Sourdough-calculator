@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sourdough Baker's Percentage Calculator</title>
+    <style>
+        :root {
+            --primary-color: #d97706;
+            --bg-color: #fdfbf7;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 24px;
+            font-size: 1.75rem;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 24px 0;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+        }
+
+        .results-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .results-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1.05rem;
+        }
+
+        .results-list li:last-child {
+            border-bottom: none;
+        }
+
+        .weight {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Sourdough Calculator</h1>
+        
+        <div class="input-group">
+            <label for="totalDough">Total Intended Dough Weight (g)</label>
+            <input type="number" id="totalDough" value="900" min="1" step="1" oninput="calculate()">
+        </div>
+
+        <hr>
+
+        <h2>Baker's Percentages</h2>
+        
+        <div class="input-group">
+            <label for="starterPct">Sourdough Starter (%)</label>
+            <input type="number" id="starterPct" value="20" min="0" step="0.5" oninput="calculate()">
+        </div>
+
+        <div class="input-group">
+            <label for="waterPct">Water (%)</label>
+            <input type="number" id="waterPct" value="80" min="0" step="0.5" oninput="calculate()">
+        </div>
+
+        <div class="input-group">
+            <label for="saltPct">Salt (%)</label>
+            <input type="number" id="saltPct" value="2.5" min="0" step="0.1" oninput="calculate()">
+        </div>
+
+        <div class="input-group">
+            <label for="oilPct">Olive Oil (%)</label>
+            <input type="number" id="oilPct" value="0" min="0" step="0.5" oninput="calculate()">
+        </div>
+
+        <hr>
+
+        <h2>Ingredient Weights</h2>
+        <ul class="results-list">
+            <li><span>Flour</span> <span id="flourWeight" class="weight">0g</span></li>
+            <li><span>Water</span> <span id="waterWeight" class="weight">0g</span></li>
+            <li><span>Sourdough Starter</span> <span id="starterWeight" class="weight">0g</span></li>
+            <li><span>Salt</span> <span id="saltWeight" class="weight">0g</span></li>
+            <li><span>Olive Oil</span> <span id="oilWeight" class="weight">0g</span></li>
+        </ul>
+    </div>
+
+    <script>
+        function calculate() {
+            // Get input values
+            const totalDough = parseFloat(document.getElementById('totalDough').value) || 0;
+            const starterPct = parseFloat(document.getElementById('starterPct').value) || 0;
+            const waterPct = parseFloat(document.getElementById('waterPct').value) || 0;
+            const saltPct = parseFloat(document.getElementById('saltPct').value) || 0;
+            const oilPct = parseFloat(document.getElementById('oilPct').value) || 0;
+
+            // Baker's math: Total Percentage = 100% (Flour) + Starter% + Water% + Salt% + Oil%
+            const totalPercentage = 100 + starterPct + waterPct + saltPct + oilPct;
+
+            // Calculate flour weight using the total intended dough weight proportion
+            const flourWeight = totalPercentage > 0 ? totalDough / (totalPercentage / 100) : 0;
+
+            // Calculate individual ingredient weights based on flour weight
+            const starterWeight = flourWeight * (starterPct / 100);
+            const waterWeight = flourWeight * (waterPct / 100);
+            const saltWeight = flourWeight * (saltPct / 100);
+            const oilWeight = flourWeight * (oilPct / 100);
+
+            // Display results rounded to 1 decimal place
+            document.getElementById('flourWeight').innerText = flourWeight.toFixed(1) + 'g';
+            document.getElementById('waterWeight').innerText = waterWeight.toFixed(1) + 'g';
+            document.getElementById('starterWeight').innerText = starterWeight.toFixed(1) + 'g';
+            document.getElementById('saltWeight').innerText = saltWeight.toFixed(1) + 'g';
+            document.getElementById('oilWeight').innerText = oilWeight.toFixed(1) + 'g';
+        }
+
+        // Run calculation on initial load
+        calculate();
+    </script>
+
+</body>
+</html>
