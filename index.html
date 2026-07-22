@@ -37,7 +37,7 @@
 
         .lang-switch {
             position: absolute;
-            top: 20px;
+            top: 10px;
             /* Will dynamically adjust based on dir via logical properties or script if needed, default LTR placement: */
         }
 
@@ -217,7 +217,7 @@
             }
         };
 
-        let currentLang = 'ar';
+        let currentLang = 'en';
 
         function toggleLanguage() {
             currentLang = currentLang === 'en' ? 'ar' : 'en';
@@ -278,6 +278,7 @@
             document.getElementById('oilWeight').innerText = oilWeight.toFixed(1) + unit;
         }
 
+	toggleLanguage()
         calculate();
     </script>
 </body>
