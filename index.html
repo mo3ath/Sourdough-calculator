@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" id="htmlRoot">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sourdough Baker's Percentage Calculator</title>
+    <title id="pageTitle">Sourdough Calculator</title>
     <style>
         :root {
             --primary-color: #d97706;
@@ -32,11 +32,38 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
             width: 100%;
             max-width: 500px;
+            position: relative;
+        }
+
+        .lang-switch {
+            position: absolute;
+            top: 20px;
+            /* Will dynamically adjust based on dir via logical properties or script if needed, default LTR placement: */
+        }
+
+        /* Handle absolute position swap for RTL/LTR language button */
+        html[dir="ltr"] .lang-switch { right: 30px; }
+        html[dir="rtl"] .lang-switch { left: 30px; }
+
+        .lang-btn {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary-color);
+            transition: background-color 0.2s;
+        }
+
+        .lang-btn:hover {
+            background-color: #f3f4f6;
         }
 
         h1 {
             text-align: center;
             color: var(--primary-color);
+            margin-top: 10px;
             margin-bottom: 24px;
             font-size: 1.75rem;
         }
@@ -105,81 +132,153 @@
 <body>
 
     <div class="container">
-        <h1>Sourdough Calculator</h1>
+        <div class="lang-switch">
+            <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">العربية</button>
+        </div>
+
+        <h1 id="appTitle">Sourdough Calculator</h1>
         
         <div class="input-group">
-            <label for="totalDough">Total Intended Dough Weight (g)</label>
+            <label for="totalDough" id="lblTotalDough">Total Intended Dough Weight (g)</label>
             <input type="number" id="totalDough" value="900" min="1" step="1" oninput="calculate()">
         </div>
 
         <hr>
 
-        <h2>Baker's Percentages</h2>
+        <h2 id="lblBakersPct">Baker's Percentages</h2>
         
         <div class="input-group">
-            <label for="starterPct">Sourdough Starter (%)</label>
+            <label for="starterPct" id="lblStarterPct">Sourdough Starter (%)</label>
             <input type="number" id="starterPct" value="20" min="0" step="0.5" oninput="calculate()">
         </div>
 
         <div class="input-group">
-            <label for="waterPct">Water (%)</label>
+            <label for="waterPct" id="lblWaterPct">Water (%)</label>
             <input type="number" id="waterPct" value="80" min="0" step="0.5" oninput="calculate()">
         </div>
 
         <div class="input-group">
-            <label for="saltPct">Salt (%)</label>
+            <label for="saltPct" id="lblSaltPct">Salt (%)</label>
             <input type="number" id="saltPct" value="2.5" min="0" step="0.1" oninput="calculate()">
         </div>
 
         <div class="input-group">
-            <label for="oilPct">Olive Oil (%)</label>
+            <label for="oilPct" id="lblOilPct">Olive Oil (%)</label>
             <input type="number" id="oilPct" value="0" min="0" step="0.5" oninput="calculate()">
         </div>
 
         <hr>
 
-        <h2>Ingredient Weights</h2>
+        <h2 id="lblIngredients">Ingredient Weights</h2>
         <ul class="results-list">
-            <li><span>Flour</span> <span id="flourWeight" class="weight">0g</span></li>
-            <li><span>Water</span> <span id="waterWeight" class="weight">0g</span></li>
-            <li><span>Sourdough Starter</span> <span id="starterWeight" class="weight">0g</span></li>
-            <li><span>Salt</span> <span id="saltWeight" class="weight">0g</span></li>
-            <li><span>Olive Oil</span> <span id="oilWeight" class="weight">0g</span></li>
+            <li><span id="lblFlour">Flour</span> <span id="flourWeight" class="weight">0g</span></li>
+            <li><span id="lblWater">Water</span> <span id="waterWeight" class="weight">0g</span></li>
+            <li><span id="lblStarter">Sourdough Starter</span> <span id="starterWeight" class="weight">0g</span></li>
+            <li><span id="lblSalt">Salt</span> <span id="saltWeight" class="weight">0g</span></li>
+            <li><span id="lblOil">Olive Oil</span> <span id="oilWeight" class="weight">0g</span></li>
         </ul>
     </div>
 
     <script>
+        const translations = {
+            en: {
+                pageTitle: "Sourdough Calculator",
+                appTitle: "Sourdough Calculator",
+                totalDough: "Total Intended Dough Weight (g)",
+                bakersPct: "Baker's Percentages",
+                starterPct: "Sourdough Starter (%)",
+                waterPct: "Water (%)",
+                saltPct: "Salt (%)",
+                oilPct: "Olive Oil (%)",
+                ingredients: "Ingredient Weights",
+                flour: "Flour",
+                water: "Water",
+                starter: "Sourdough Starter",
+                salt: "Salt",
+                oil: "Olive Oil",
+                switchBtn: "العربية"
+            },
+            ar: {
+                pageTitle: "حاسبة الخميرة الطبيعية",
+                appTitle: "حاسبة العجين الطبيعي",
+                totalDough: "إجمالي وزن العجين المطلوب (جرام)",
+                bakersPct: "نسب الخباز (Baker's Percentages)",
+                starterPct: "بادئ الخميرة الطبيعية (%)",
+                waterPct: "الماء (%)",
+                saltPct: "الملح (%)",
+                oilPct: "زيت الزيتون (%)",
+                ingredients: "أوزان المكونات",
+                flour: "الدقيق",
+                water: "الماء",
+                starter: "بادئ الخميرة",
+                salt: "الملح",
+                oil: "زيت الزيتون",
+                switchBtn: "English"
+            }
+        };
+
+        let currentLang = 'ar';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const html = document.getElementById('htmlRoot');
+            
+            if (currentLang === 'ar') {
+                html.setAttribute('lang', 'ar');
+                html.setAttribute('dir', 'rtl');
+            } else {
+                html.setAttribute('lang', 'en');
+                html.setAttribute('dir', 'ltr');
+            }
+
+            updateTexts();
+            calculate();
+        }
+
+        function updateTexts() {
+            const t = translations[currentLang];
+            document.getElementById('pageTitle').innerText = t.pageTitle;
+            document.getElementById('appTitle').innerText = t.appTitle;
+            document.getElementById('lblTotalDough').innerText = t.totalDough;
+            document.getElementById('lblBakersPct').innerText = t.bakersPct;
+            document.getElementById('lblStarterPct').innerText = t.starterPct;
+            document.getElementById('lblWaterPct').innerText = t.waterPct;
+            document.getElementById('lblSaltPct').innerText = t.saltPct;
+            document.getElementById('lblOilPct').innerText = t.oilPct;
+            document.getElementById('lblIngredients').innerText = t.ingredients;
+            document.getElementById('lblFlour').innerText = t.flour;
+            document.getElementById('lblWater').innerText = t.water;
+            document.getElementById('lblStarter').innerText = t.starter;
+            document.getElementById('lblSalt').innerText = t.salt;
+            document.getElementById('lblOil').innerText = t.oil;
+            document.getElementById('langBtn').innerText = t.switchBtn;
+        }
+
         function calculate() {
-            // Get input values
             const totalDough = parseFloat(document.getElementById('totalDough').value) || 0;
             const starterPct = parseFloat(document.getElementById('starterPct').value) || 0;
             const waterPct = parseFloat(document.getElementById('waterPct').value) || 0;
             const saltPct = parseFloat(document.getElementById('saltPct').value) || 0;
             const oilPct = parseFloat(document.getElementById('oilPct').value) || 0;
 
-            // Baker's math: Total Percentage = 100% (Flour) + Starter% + Water% + Salt% + Oil%
             const totalPercentage = 100 + starterPct + waterPct + saltPct + oilPct;
-
-            // Calculate flour weight using the total intended dough weight proportion
             const flourWeight = totalPercentage > 0 ? totalDough / (totalPercentage / 100) : 0;
 
-            // Calculate individual ingredient weights based on flour weight
             const starterWeight = flourWeight * (starterPct / 100);
             const waterWeight = flourWeight * (waterPct / 100);
             const saltWeight = flourWeight * (saltPct / 100);
             const oilWeight = flourWeight * (oilPct / 100);
 
-            // Display results rounded to 1 decimal place
-            document.getElementById('flourWeight').innerText = flourWeight.toFixed(1) + 'g';
-            document.getElementById('waterWeight').innerText = waterWeight.toFixed(1) + 'g';
-            document.getElementById('starterWeight').innerText = starterWeight.toFixed(1) + 'g';
-            document.getElementById('saltWeight').innerText = saltWeight.toFixed(1) + 'g';
-            document.getElementById('oilWeight').innerText = oilWeight.toFixed(1) + 'g';
+            const unit = currentLang === 'ar' ? ' جم' : 'g';
+
+            document.getElementById('flourWeight').innerText = flourWeight.toFixed(1) + unit;
+            document.getElementById('waterWeight').innerText = waterWeight.toFixed(1) + unit;
+            document.getElementById('starterWeight').innerText = starterWeight.toFixed(1) + unit;
+            document.getElementById('saltWeight').innerText = saltWeight.toFixed(1) + unit;
+            document.getElementById('oilWeight').innerText = oilWeight.toFixed(1) + unit;
         }
 
-        // Run calculation on initial load
         calculate();
     </script>
-
 </body>
 </html>
